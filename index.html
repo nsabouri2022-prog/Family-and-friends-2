@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Market Stall - Family & Friends 2</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: #fff8e7;
+      color: #2d3436;
+      padding: 12px;
+      padding-bottom: 40px;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Header / Awning */
+    .awning {
+      background: repeating-linear-gradient(
+        90deg,
+        #e74c3c 0px,
+        #e74c3c 28px,
+        #ffffff 28px,
+        #ffffff 56px
+      );
+      height: 22px;
+      border-radius: 14px 14px 0 0;
+      border: 2px solid #c0392b;
+    }
+
+    .header {
+      background: #ff6b6b;
+      color: #fff;
+      text-align: center;
+      padding: 12px;
+      border-radius: 0 0 16px 16px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      margin-bottom: 14px;
+    }
+
+    .header h1 {
+      font-size: 1.4rem;
+      letter-spacing: 0.5px;
+    }
+
+    .header p {
+      font-size: 0.85rem;
+      opacity: 0.95;
+      margin-top: 2px;
+    }
+
+    /* Dialogue Box */
+    .dialogue-box {
+      background: #ffffff;
+      border: 3px solid #4ecdc4;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .dialogue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .role-badge {
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 20px;
+      color: #fff;
+    }
+
+    .role-seller { background: #e67e22; }
+    .role-buyer { background: #3498db; }
+
+    .dialogue-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #2d3436;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      line-height: 1.35;
+    }
+
+    .dialogue-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-speak {
+      background: #ffe66d;
+      color: #2d3436;
+      flex: 1;
+    }
+
+    .btn-next {
+      background: #4ecdc4;
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-reset {
+      background: #ff6b6b;
+      color: #fff;
+    }
+
+    /* Market Shelf Grid */
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 10px 4px 8px;
+      color: #555;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 2px solid #f0e6d2;
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      transition: transform 0.1s, border-color 0.2s;
+    }
+
+    .card:active {
+      transform: scale(0.95);
+      border-color: #ff6b6b;
+    }
+
+    .card.empty {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: #f5f5f5;
+    }
+
+    .card .badge {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      background: #2ecc71;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    .card.empty .badge {
+      background: #95a5a6;
+    }
+
+    .card .price-tag {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      background: #f39c12;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+
+    .card .emoji {
+      font-size: 2.3rem;
+      margin: 14px 0 6px;
+      display: block;
+    }
+
+    .card .name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #2d3436;
+      text-transform: capitalize;
+    }
+
+    .card .count-visual {
+      font-size: 0.85rem;
+      margin-top: 4px;
+      min-height: 20px;
+      letter-spacing: 1px;
+      word-break: break-all;
+    }
+
+    /* Basket */
+    .basket-box {
+      background: #ffffff;
+      border: 3px dashed #f39c12;
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .basket-items {
+      min-height: 40px;
+      font-size: 1.05rem;
+      line-height: 1.6;
+      margin: 8px 0;
+      color: #2d3436;
+    }
+
+    .basket-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 2px solid #f0f0f0;
+      padding-top: 10px;
+      margin-top: 8px;
+      gap: 8px;
+    }
+
+    .total-price {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #27ae60;
+    }
+
+    .basket-actions {
+      display: flex;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="awning"></div>
+    <div class="header">
+      <h1>Market Stall 🏪</h1>
+      <p>Family and Friends 2 • Tap items to buy!</p>
+    </div>
+
+    <!-- Step-by-step Dialogue -->
+    <div class="dialogue-box">
+      <div class="dialogue-header">
+        <span id="roleBadge" class="role-badge role-seller">Seller</span>
+        <span id="stepCounter" style="font-size:0.8rem;font-weight:700;color:#777;">Step 1 / 7</span>
+      </div>
+      <div id="dialogueText" class="dialogue-text">Can I help you?</div>
+      <div class="dialogue-controls">
+        <button class="btn btn-speak" onclick="speakCurrentLine()">🔊 Speak</button>
+        <button class="btn btn-next" onclick="nextDialogueStep()">Next Line ➡</button>
+      </div>
+    </div>
+
+    <!-- Market Items -->
+    <div class="section-title">
+      <span>Shop Shelf (Tap to add 1)</span>
+      <span style="font-size:0.78rem;color:#888;">$1 each</span>
+    </div>
+    <div class="grid" id="marketGrid"></div>
+
+    <!-- Shopping Basket -->
+    <div class="basket-box">
+      <div class="section-title" style="margin:0;">
+        <span>🛒 Your Basket</span>
+        <span id="basketCount" style="font-size:0.85rem;color:#e67e22;">0 items</span>
+      </div>
+      <div id="basketItems" class="basket-items">Basket is empty. Tap an item above!</div>
+      <div class="basket-footer">
+        <div class="total-price">Total: $<span id="totalPrice">0</span></div>
+        <div class="basket-actions">
+          <button class="btn btn-next" onclick="payNow()">💵 Pay</button>
+          <button class="btn btn-reset" onclick="resetShop()">🔄 Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const initialItems = [
+      { id: "balloons", name: "balloon", plural: "balloons", emoji: "🎈", stock: 4, price: 1 },
+      { id: "candles",  name: "candle",  plural: "candles",  emoji: "🕯️", stock: 2, price: 1 },
+      { id: "tomatoes", name: "tomato",  plural: "tomatoes", emoji: "🍅", stock: 6, price: 1 },
+      { id: "cake",     name: "cake",    plural: "cakes",    emoji: "🎂", stock: 1, price: 1 },
+      { id: "cards",    name: "card",    plural: "cards",    emoji: "🃏", stock: 3, price: 1 },
+      { id: "pears",    name: "pear",    plural: "pears",    emoji: "🍐", stock: 10, price: 1 },
+      { id: "carrots",  name: "carrot",  plural: "carrots",  emoji: "🥕", stock: 8, price: 1 }
+    ];
+
+    let items = [];
+    let basket = {};
+    let totalItems = 0;
+    let totalPrice = 0;
+    let currentStep = 0;
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = 0.88;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function getDialogueLines() {
+      const boughtList = Object.entries(basket)
+        .filter(([_, count]) => count > 0)
+        .map(([id, count]) => {
+          const item = initialItems.find(i => i.id === id);
+          return `${count} ${count === 1 ? item.name : item.plural}`;
+        });
+
+      const wantPhrase = boughtList.length > 0
+        ? `Yes, I want ${boughtList.join(", ")}.`
+        : "Yes, I want 3 cards.";
+
+      const countSeq = totalItems > 0
+        ? Array.from({ length: totalItems }, (_, i) => i + 1).join(", ")
+        : "1, 2, 3";
+
+      const displayTotal = totalItems > 0 ? totalPrice : 3;
+
+      return [
+        { role: "Seller", text: "Can I help you?" },
+        { role: "Buyer",  text: wantPhrase },
+        { role: "Seller", text: `Okay! ${countSeq}. Anything else?` },
+        { role: "Buyer",  text: `No, how much is it?` },
+        { role: "Seller", text: `${displayTotal} ${displayTotal === 1 ? "dollar" : "dollars"}.` },
+        { role: "Buyer",  text: "Here you are." },
+        { role: "Seller", text: "Thank you!" }
+      ];
+    }
+
+    function updateDialogueUI() {
+      const lines = getDialogueLines();
+      const line = lines[currentStep] || lines[0];
+      const badge = document.getElementById("roleBadge");
+      badge.textContent = line.role;
+      badge.className = "role-badge " + (line.role === "Seller" ? "role-seller" : "role-buyer");
+      document.getElementById("stepCounter").textContent = `Step ${currentStep + 1} / ${lines.length}`;
+      document.getElementById("dialogueText").textContent = line.text;
+    }
+
+    function speakCurrentLine() {
+      const lines = getDialogueLines();
+      speakText(lines[currentStep].text);
+    }
+
+    function nextDialogueStep() {
+      const lines = getDialogueLines();
+      currentStep = (currentStep + 1) % lines.length;
+      updateDialogueUI();
+      speakCurrentLine();
+    }
+
+    function renderShop() {
+      const grid = document.getElementById("marketGrid");
+      grid.innerHTML = "";
+
+      items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card" + (item.stock === 0 ? " empty" : "");
+        card.onclick = () => buyItem(item.id);
+
+        const label = item.stock === 1 ? item.name : item.plural;
+        const visualEmojis = item.stock > 0 ? item.emoji.repeat(item.stock) : "Sold out";
+
+        card.innerHTML = `
+          <span class="price-tag">$${item.price}</span>
+          <span class="badge">${item.stock}</span>
+          <span class="emoji">${item.emoji}</span>
+          <div class="name">${item.stock} ${label}</div>
+          <div class="count-visual">${visualEmojis}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      const basketDiv = document.getElementById("basketItems");
+      const summary = [];
+      totalItems = 0;
+      totalPrice = 0;
+
+      items.forEach(item => {
+        const count = basket[item.id] || 0;
+        if (count > 0) {
+          totalItems += count;
+          totalPrice += count * item.price;
+          const label = count === 1 ? item.name : item.plural;
+          summary.push(`${item.emoji} <b>${count} ${label}</b>`);
+        }
+      });
+
+      basketDiv.innerHTML = summary.length > 0
+        ? summary.join(" &nbsp;•&nbsp; ")
+        : "Basket is empty. Tap an item above!";
+
+      document.getElementById("basketCount").textContent = `${totalItems} ${totalItems === 1 ? "item" : "items"}`;
+      document.getElementById("totalPrice").textContent = totalPrice;
+      updateDialogueUI();
+    }
+
+    function buyItem(id) {
+      const item = items.find(i => i.id === id);
+      if (!item || item.stock <= 0) return;
+
+      item.stock--;
+      basket[id] = (basket[id] || 0) + 1;
+      const count = basket[id];
+
+      speakText(`${count} ${count === 1 ? item.name : item.plural}`);
+      renderShop();
+    }
+
+    function payNow() {
+      if (totalItems === 0) {
+        speakText("Your basket is empty. Please pick something first.");
+        return;
+      }
+      currentStep = 4; // "X dollars."
+      updateDialogueUI();
+      speakText(`How much is it? ${totalPrice} ${totalPrice === 1 ? "dollar" : "dollars"}. Here you are. Thank you!`);
+    }
+
+    function resetShop() {
+      items = initialItems.map(i => ({ ...i }));
+      basket = {};
+      currentStep = 0;
+      renderShop();
+      speakText("Can I help you?");
+    }
+
+    resetShop();
+  </script>
+</body>
+</html>
